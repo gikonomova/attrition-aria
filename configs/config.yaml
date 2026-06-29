@@ -1,0 +1,40 @@
+project:
+  name: attrition-aria
+  version: "1.0"
+  random_seed: 42
+
+data:
+  raw_path: "/Users/galyaikonomova/Downloads/WA_Fn-UseC_-HR-Employee-Attrition.csv"
+  processed_path: "data/processed/attrition_processed.csv"
+  drop_columns: ["EmployeeCount", "Over18", "StandardHours"]
+  target: "Attrition"
+  test_size: 0.2
+  cv_folds: 5
+
+survival:
+  time_col: "YearsAtCompany"
+  event_col: "Attrition"
+  horizons: [1, 2, 3]  # years
+
+causal:
+  alpha: 0.05
+  n_bootstrap: 500
+  treatments:
+    - name: "OverTime_removal"
+      col: "OverTime"
+      from_val: 1
+      to_val: 0
+    - name: "TrainingIncrease"
+      col: "TrainingTimesLastYear"
+      delta: 1
+    - name: "SalaryHikeIncrease"
+      col: "PercentSalaryHike"
+      delta: 5
+
+agent:
+  model: "claude-sonnet-4-6"
+  max_tokens: 2048
+
+mlflow:
+  tracking_uri: "experiment_tracking/mlruns"
+  experiment_name: "attrition-aria"
